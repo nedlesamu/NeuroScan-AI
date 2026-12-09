@@ -19,4 +19,5 @@ THREE_D_PRIVATE = RUNS
 TESTS = TESTS_PRIVATE = os.path.join(RUNS, "tests")
 AUDITS = os.path.join(RUNS, "audits")
 LOGS = os.path.join(RUNS, "logs")
+os.makedirs(LOGS, exist_ok=True)
 SMOKE = os.path.join(LOGS, "smoke")                               # throwaway output of the --smoke logic tests

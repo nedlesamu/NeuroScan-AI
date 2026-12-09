@@ -242,6 +242,7 @@ def report():
     a = ANAT.groupby("z")[["Brain_voxels", "Fluid_voxels", "Grey_voxels", "White_voxels"]].agg(["mean", "min", "max"])
     a.columns = [f"{c}_{s}" for c, s in a.columns]
     a.to_csv(os.path.join(OUT, "slice_anatomy.csv"))
+    a.to_csv(os.path.join(PROJECT, "SAMPLE", "OASIS-1", "tables", "slice_anatomy.csv"))
     pd.set_option("display.width", 250)
     log("by height (mean over trials):\n" + sh.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
     log("anatomy (voxels per slice, mean over people):\n" + a[[c for c in a.columns if c.endswith("_mean")]].round(0).to_string())

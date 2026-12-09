@@ -109,6 +109,7 @@ def people(min_corr, subset=None):
     man = pd.read_csv(os.path.join(NACC, "scan_t1", "manifest.csv"), dtype={"LONIIMAGET1": str})
     man["SOURCE"], man["FIELD_T"] = "SCAN", 3.0
     older_path = os.path.join(NACC, "older_t1", "manifest.csv")
+    # The workbooks use the SCAN set.
     if os.path.exists(older_path):
         older = pd.read_csv(older_path)
         older["SOURCE"] = "older"

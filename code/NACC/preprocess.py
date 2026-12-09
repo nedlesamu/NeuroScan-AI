@@ -22,7 +22,8 @@ Every file written here is NACC data and stays in the git-ignored SAMPLE/NACC/ f
 
 USAGE:  .venv-nacc/bin/python code/NACC/preprocess.py convert|strip|register|all|orientation-test [--limit N] [--workers 6]
         [--part K --parts N]  split the strip step over N workers;  --loop is no longer used
-The older NACC MRI set (SAMPLE/NACC/older_t1/, already NIfTI) is linked into work/nifti/ and handled the same way.
+The older NACC MRI set (SAMPLE/NACC/older_t1/, already NIfTI) is linked into work/nifti/ if present.
+The workbooks use the SCAN set.
 register also saves a second picture with the person's own brain outline (SAMPLE/NACC/pictures_own_mask/).
 """
 import argparse
@@ -63,7 +64,7 @@ OLDER_NIFTI = os.path.join(NACC, "older_t1", "nifti")
 
 def ready_people(limit=None):
     """People of the SCAN manifest whose zip is completely downloaded, then people of the older NACC MRI set
-    (code/NACC/download_older_t1.py) whose T1 NIfTI is downloaded (their file entry is None)."""
+    whose T1 NIfTI is present (their file entry is None)."""
     man = pd.read_csv(MANIFEST, dtype={"LONIIMAGET1": str})
     ok = [r.NACCID for r in man.itertuples()
           if os.path.exists(p := os.path.join(ZIPS, r.FILE)) and os.path.getsize(p) == r.SIZE_BYTES]

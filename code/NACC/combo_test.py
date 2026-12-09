@@ -344,6 +344,9 @@ def main():
     if not ARGS.smoke:
         # check: trial 1 / Q2 / 2d_z99 again, into a separate folder; must equal the saved run exactly
         ref = os.path.join(OUT, "trial_1", "Q2", "2d_z99")
+        if not os.path.exists(os.path.join(ref, "test_predictions.csv")):
+            log("no saved trial 1 / Q2 / 2d_z99 yet: training it first")
+            do("trial_1", "Q2", "2d_z99")
         d = do("trial_1", "Q2", "2d_z99", folder=os.path.join(OUT, "check_trial_1", "Q2", "2d_z99"))
         a, b = pd.read_csv(os.path.join(d, "test_predictions.csv")), pd.read_csv(os.path.join(ref, "test_predictions.csv"))
         diff = float(np.abs(a[["Healthy", "Dementia"]].to_numpy() - b[["Healthy", "Dementia"]].to_numpy()).max())

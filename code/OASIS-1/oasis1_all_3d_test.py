@@ -9,7 +9,8 @@ the 20 second sessions are repeat scans), and only people with a CDR score: 235 
 NonDemented / VeryMildDemented / MildDemented / ModerateDemented).
 Splits: 7 trials, seeds 42-294 (trial x 42): within each stage, people sorted by subject ID, 20% (at least 1) to test, the rest
 to training: step 1's rule, taken from combo_test.py's trial_split() (checked at start: on the 200 Kaggle people it gives
-exactly the pilot's 7 split files). Checked in every run: no person in both training and test.
+exactly the pilot's 7 split files). The two Kaggle checks run only when SAMPLE/OASIS-1/tables/kaggle_to_oasis1_mapping.csv
+is there; without it they are skipped and the results are the same. Checked in every run: no person in both training and test.
 Models: the code is read from code/NACC/combo_test.py at run time and used as written (Net2D, Net3D, arm_net,
 validation_people, metrics, trial_split, order_rows), so all arms of a trial have the same training, validation and test
 people: 20% of each stage's training people held back for validation, the epoch with the lowest 5-epoch-average validation loss
@@ -119,18 +120,21 @@ PEOPLE = PEOPLE.rename(columns={"subject_id": "Person", "session_id": "Session_I
 counts = PEOPLE.groupby("Category").agg(People=("Person", "size"), CDR=("cdr", "first"), Age_min=("age", "min"),
                                         Age_max=("age", "max")).reindex(CATEGORIES)
 counts.to_csv(os.path.join(OUT, "people_by_stage.csv"))
-kag = pd.read_csv(MAPPING)
+kag = pd.read_csv(MAPPING) if os.path.exists(MAPPING) else None   # made by match_kaggle_to_oasis1.py (project copy only)
 log(f"people: {len(PEOPLE)} of 416 OASIS-1 people have a CDR score (first session each); by stage: "
     + ", ".join(f"{c} {int(n)}" for c, n in counts["People"].items())
-    + f"; {PEOPLE['Person'].isin(kag['Subject_ID']).sum()} of them are the 200 Kaggle people")
+    + (f"; {PEOPLE['Person'].isin(kag['Subject_ID']).sum()} of them are the 200 Kaggle people" if kag is not None else ""))
 
 # check: combo_test.py's trial_split() on the 200 Kaggle people gives the pilot's split files exactly
-BASE = kag.rename(columns={"Slice29_File": "File"})[["Category", "Person", "File"]]
-for t in range(1, 8):
-    mine = trial_split(42 * t)[["Split", "Category", "Person", "File"]]  # noqa: F821
-    pilot = pd.read_csv(os.path.join(SPLITS_DIR, f"trial_{t}_split.csv"))[["Split", "Category", "Person", "File"]]
-    assert mine.equals(pilot), f"trial_split() does not give the pilot's trial {t} split"
-log("CHECK split rule: on the 200 Kaggle people it reproduces the pilot's 7 split files exactly -> PASS")
+if kag is not None:
+    BASE = kag.rename(columns={"Slice29_File": "File"})[["Category", "Person", "File"]]
+    for t in range(1, 8):
+        mine = trial_split(42 * t)[["Split", "Category", "Person", "File"]]  # noqa: F821
+        pilot = pd.read_csv(os.path.join(SPLITS_DIR, f"trial_{t}_split.csv"))[["Split", "Category", "Person", "File"]]
+        assert mine.equals(pilot), f"trial_split() does not give the pilot's trial {t} split"
+    log("CHECK split rule: on the 200 Kaggle people it reproduces the pilot's 7 split files exactly -> PASS")
+else:
+    log("no Kaggle-to-OASIS-1 mapping: the two checks against the Kaggle pilot are skipped")
 BASE = PEOPLE[["Category", "Person", "Session_ID"]]
 
 
@@ -179,14 +183,15 @@ def make_inputs():
 VOL, SLICE, POS = make_inputs()
 
 # check: the slice-29 pictures cut here against the Kaggle slice-29 JPEGs of the same 200 people
-rm = []
-for r in kag.itertuples():
-    k = np.asarray(Image.open(os.path.join(DATASET_DIR, r.Category, r.Slice29_File)).convert("L"), dtype=np.float32)
-    rm.append(float(np.sqrt(((SLICE[POS[r.Session_ID]].astype(np.float32) - k) ** 2).mean())))
-rm = np.array(rm)
-log(f"CHECK slice 29 against the 200 Kaggle JPEGs: RMSE median {np.median(rm):.2f}, worst {rm.max():.2f} grey levels "
-    f"(JPEG compression; a different slice gives ~20+) -> {'PASS' if rm.max() < 10 else 'FAIL'}")
-assert rm.max() < 10
+if kag is not None:
+    rm = []
+    for r in kag.itertuples():
+        k = np.asarray(Image.open(os.path.join(DATASET_DIR, r.Category, r.Slice29_File)).convert("L"), dtype=np.float32)
+        rm.append(float(np.sqrt(((SLICE[POS[r.Session_ID]].astype(np.float32) - k) ** 2).mean())))
+    rm = np.array(rm)
+    log(f"CHECK slice 29 against the 200 Kaggle JPEGs: RMSE median {np.median(rm):.2f}, worst {rm.max():.2f} grey levels "
+        f"(JPEG compression; a different slice gives ~20+) -> {'PASS' if rm.max() < 10 else 'FAIL'}")
+    assert rm.max() < 10
 
 
 def inputs(kind, rows):
