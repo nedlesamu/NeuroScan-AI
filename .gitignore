@@ -1,0 +1,13 @@
+# Python environments and caches
+.venv/
+.venv-nacc/
+__pycache__/
+*.pyc
+.DS_Store
+~$*
+
+# Data and results are never part of this repository. Download the data yourself
+# (see the procedures); NACC data may never be shared (NACC data use agreement).
+SAMPLE/
+results/
+checkpoints/
