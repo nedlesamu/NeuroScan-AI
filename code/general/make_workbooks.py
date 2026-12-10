@@ -1,5 +1,5 @@
 """
-The results workbooks, in the layout of the Kaggle workbook (NeuroScan_results.xlsx) (added 2026-11-29)
+The results workbooks, in the layout of the Kaggle workbook (NeuroScan_results_Kaggle.xlsx) (added 2026-11-29)
 =========================================================================================================
 One workbook per sample (NACC, OASIS-1), network input and question:
   3D      the whole-brain 3D network; its 7 trials differ by random seed (42, 84, ... 294)

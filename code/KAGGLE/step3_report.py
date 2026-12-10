@@ -9,7 +9,7 @@ Reads the 7 trial CSVs (step 2) and the dataset counts (step 1) and makes:
   SAMPLE/KAGGLE/runs/graphs/3_recall_by_category.png   share of each category's test people answered right
   SAMPLE/KAGGLE/runs/graphs/4_where_mistakes_go.png    confusion matrix, all 7 trials pooled
   SAMPLE/KAGGLE/runs/graphs/5_slice29_every_person.png slice 29 of all 200 people (one picture each)
-  results/KAGGLE/NeuroScan_results.xlsx                 everything in one workbook
+  results/KAGGLE/NeuroScan_results_Kaggle.xlsx          everything in one workbook
 
 USAGE:
     python code/KAGGLE/step3_report.py
@@ -30,7 +30,7 @@ from common import (CATEGORIES, DATA_DIR, DATASET_DIR, GRAPHS_DIR, NUM_TRIALS, R
                     SHORT_NAME, SLICE_USED, SPLITS_DIR, TRIALS_DIR, EPOCHS, read_trial_csv, trial_summary)
 
 SUMMARY_CSV = os.path.join(os.path.dirname(TRIALS_DIR), "summary.csv")
-WORKBOOK = os.path.join(RESULTS_DIR, "NeuroScan_results.xlsx")
+WORKBOOK = os.path.join(RESULTS_DIR, "NeuroScan_results_Kaggle.xlsx")
 
 BLUE, ORANGE = "#2a78d6", "#eb6834"                    # colorblind-safe pair
 INK, INK_2, MUTED, GRID, AXIS = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
@@ -494,6 +494,9 @@ def write_workbook(summary, splits, graphs):
 
 
 def main():
+    if os.path.exists(WORKBOOK) and os.environ.get("OVERWRITE") != "1":
+        raise SystemExit(f"Stopped: {WORKBOOK} already exists (the workbook handed in on Nov 16). Nothing was changed.\n"
+                         "To replace it on purpose: OVERWRITE=1 .venv/bin/python code/KAGGLE/step3_report.py")
     os.makedirs(GRAPHS_DIR, exist_ok=True)
     summary = make_summary()
     ds = pd.read_csv(os.path.join(DATA_DIR, "dataset_summary.csv"))
