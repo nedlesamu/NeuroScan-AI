@@ -489,6 +489,7 @@ function setZ(z){
   d3.selectAll(".zline").attr("stroke", d => d===z ? "#f0a500" : "rgba(255,255,255,.5)").attr("stroke-width", d => d===z ? 1.8 : 0.7);
   d3.selectAll(".zlab").style("fill", d => d===z ? "var(--ink)" : "var(--mut)").style("font-weight", d => d===z ? 600 : 400);
   d3.selectAll("#axrow > div").classed("on", d => d===z);
+  d3.selectAll("#zseg button").classed("on", d => d===z).attr("aria-pressed", d => d===z);
   const m2 = DATA.models["2class"].find(m => m.z === z);
   const m4 = DATA.models["4class"].find(m => m.z === z);
   d3.select("#zreadout").html(
@@ -499,8 +500,13 @@ function setZ(z){
   );
 }
 function buildBrain(){
-  if(!BRAIN){
+  if(!BRAIN){                      // no illustrations: a plain selector for the 7 heights instead of the pictures
     d3.selectAll(".brainpair, #axrow, #braincredit").style("display", "none");
+    d3.select("#cuts .sub").text("Choose a height (10 mm spacing, bottom to top of the head) to see its brain area and balanced accuracy");
+    d3.select("#cuts .panel").insert("div", "#zreadout").attr("class", "seg").attr("id", "zseg")
+      .attr("role", "group").attr("aria-label", "Slice height")
+      .selectAll("button").data(ZS).join("button").attr("type", "button").text(z => "z " + z)
+      .on("click", (e, z) => setZ(z));
     setZ(59);
     return;
   }
